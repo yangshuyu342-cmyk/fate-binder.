@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>命運共同體 Fate Binder — 好友多人像素專注室</title>
+  <title>命運共同體 Fate Binder — 隨機配對＆好友多人像素專注室</title>
   <style>
     :root {
       --partner-accent: #4a90e2;
@@ -36,7 +36,7 @@
       align-items: center;
     }
 
-    /* ================= 頁面 1：任務設定、好友與角色首頁 ================= */
+    /* ================= 頁面 1：任務設定、模式切換、好友與角色首頁 ================= */
     #setup-screen {
       background: #ffffff;
       padding: 24px 20px;
@@ -123,11 +123,40 @@
     .subtitle {
       font-size: 12.5px;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       line-height: 1.5;
     }
 
-    /* 好友與房間代碼區 */
+    /* 共讀模式切換器 */
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-tab-btn.active {
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 好友與房間代碼區（僅在好友多人模式顯示） */
     .social-card {
       background: #f8fafc;
       border: 2px solid #e2e8f0;
@@ -135,6 +164,18 @@
       padding: 13px;
       margin-bottom: 14px;
       text-align: left;
+    }
+
+    .random-info-card {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 12.5px;
+      color: #0c4a6e;
+      line-height: 1.5;
     }
 
     .social-card-header {
@@ -239,7 +280,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 132px;
+      max-height: 126px;
       overflow-y: auto;
     }
 
@@ -460,6 +501,34 @@
       box-shadow: 0 8px 20px rgba(255, 126, 95, 0.3);
     }
 
+    /* ================= 線上隨機配對等待畫面 ================= */
+    #matching-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.97);
+      z-index: 55;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #e2e8f0;
+      border-top-color: var(--partner-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     /* ================= 像素造型商店彈窗 ================= */
     #shop-modal {
       display: none;
@@ -612,7 +681,7 @@
       color: #15803d;
     }
 
-    /* ================= 房間準備／等待畫面 ================= */
+    /* ================= 好友房間等待／邀請畫面 ================= */
     #room-lobby-overlay {
       display: none;
       position: fixed;
@@ -675,6 +744,7 @@
     }
 
     .secondary-btn {
+      margin-top: 10px;
       padding: 10px 16px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
@@ -685,7 +755,7 @@
       cursor: pointer;
     }
 
-    /* ================= 頁面 2：多人好友共讀主畫面 ================= */
+    /* ================= 頁面 2：專注主畫面 ================= */
     #focus-screen {
       display: none;
       width: 100%;
@@ -1239,7 +1309,7 @@
 </head>
 <body>
 
-  <!-- 1. 任務設定、好友與像素角色首頁 -->
+  <!-- 1. 任務設定、模式切換、好友與像素角色首頁 -->
   <div id="setup-screen">
     <div class="top-bar-status">
       <button type="button" class="id-pill" id="my-id-pill" onclick="copyMyId()" title="點擊複製你的專屬 ID">
@@ -1255,11 +1325,23 @@
       ⏳ 偵測到上次有「中途離線未完成」的任務！<br>本次必須先完成上次沒做完的項目才能開始新任務。
     </div>
 
-    <h1 id="setup-heading">好友多人共讀自習室</h1>
-    <p class="subtitle">加好友後可<strong>多人一起讀</strong>（無聊天與語音），可開房給代碼加入或直接在好友清單邀請！</p>
+    <h1 id="setup-heading">命運共同體像素專注室</h1>
+    <p class="subtitle">可選<strong>線上隨機配對</strong>找戰友，或切換<strong>好友多人共讀</strong>（無聊天與語音）！</p>
 
-    <!-- 好友與房間代碼區 -->
-    <div class="social-card">
+    <!-- 共讀模式切換器 -->
+    <div class="mode-switch-bar">
+      <button type="button" class="mode-tab-btn active" id="tab-mode-random" onclick="switchMode('random')">🎲 線上隨機配對</button>
+      <button type="button" class="mode-tab-btn" id="tab-mode-friends" onclick="switchMode('friends')">👥 好友多人共讀</button>
+    </div>
+
+    <!-- 模式 A：線上隨機配對說明 -->
+    <div class="random-info-card" id="random-mode-panel">
+      <strong>🎲 線上隨機配對模式：</strong><br>
+      按下開始後，系統會尋找同時在線且選擇<strong>相同專注時長</strong>的戰友配對一起倒數；若目前沒有其他人排隊，也可隨時改用單人模擬戰友開始。
+    </div>
+
+    <!-- 模式 B：好友與房間代碼區 -->
+    <div class="social-card" id="friends-mode-panel" style="display:none;">
       <div class="social-card-header">
         <span class="social-card-title">👥 好友與房間代碼</span>
         <div class="room-code-box">
@@ -1268,7 +1350,7 @@
         </div>
       </div>
 
-      <!-- 輸入房間代碼加入（僅限好友或持代碼者） -->
+      <!-- 輸入 6 碼房間代碼加入 -->
       <div class="inline-form-row">
         <input type="text" id="join-code-input" class="inline-input" placeholder="輸入 6 碼房間代碼加入..." maxlength="8" />
         <button type="button" class="mini-action-btn green" onclick="joinRoomByCode()">代碼進房</button>
@@ -1335,12 +1417,27 @@
     <div class="privacy-box">
       <span>🔒</span>
       <div>
-        <strong>純粹無干擾共讀規則：</strong><br>
+        <strong>純粹無干擾專注規則：</strong><br>
         無聊天與語音介面；鏡頭僅在本地端偵測是否離開鏡頭或遮擋，影像不上傳、他人也看不到；計時歸零且 0 違規才算完成並獲得完整金幣與連勝。
       </div>
     </div>
 
-    <button class="start-btn" id="btn-start">進入房間並開始專注</button>
+    <button class="start-btn" id="btn-start">配對線上戰友並開始</button>
+  </div>
+
+  <!-- 線上隨機配對等待畫面 -->
+  <div id="matching-overlay">
+    <div class="spinner"></div>
+    <h2 id="matching-title" style="margin-bottom: 8px; font-size: 20px;">正在尋找同時在線的戰友...</h2>
+    <p id="matching-sub" style="color: #64748b; font-size: 14px; max-width: 340px; line-height: 1.5;">
+      正在配對選擇相同專注時長的線上使用者，找到後會立刻進入專注畫面。
+    </p>
+    <button type="button" class="secondary-btn" id="btn-fallback-solo" onclick="startSoloFallback()">
+      目前沒有其他人在線？先用單人模擬戰友開始
+    </button>
+    <button type="button" class="secondary-btn" onclick="cancelRandomMatching()">
+      取消配對回首頁
+    </button>
   </div>
 
   <!-- 像素造型商店彈窗 -->
@@ -1350,7 +1447,7 @@
         <h2>🛍️ 像素造型商店</h2>
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="coin-badge" id="shop-coin-badge">🪙 0 金幣</span>
-          <button class="shop-close-btn" onclick="closeShopModal()">完成關閉</button>
+          <button type="button" class="shop-close-btn" onclick="closeShopModal()">完成關閉</button>
         </div>
       </div>
 
@@ -1365,21 +1462,21 @@
       </div>
 
       <div class="shop-cat-tabs" id="shop-category-tabs">
-        <button class="cat-tab active" data-cat="hair">💇 髮型</button>
-        <button class="cat-tab" data-cat="top">👕 衣服</button>
-        <button class="cat-tab" data-cat="pants">👖 褲子</button>
-        <button class="cat-tab" data-cat="shoes">👟 鞋子</button>
-        <button class="cat-tab" data-cat="acc">👓 配飾</button>
+        <button type="button" class="cat-tab active" data-cat="hair">💇 髮型</button>
+        <button type="button" class="cat-tab" data-cat="top">👕 衣服</button>
+        <button type="button" class="cat-tab" data-cat="pants">👖 褲子</button>
+        <button type="button" class="cat-tab" data-cat="shoes">👟 鞋子</button>
+        <button type="button" class="cat-tab" data-cat="acc">👓 配飾</button>
       </div>
 
       <div class="shop-items-list" id="shop-items-container"></div>
     </div>
   </div>
 
-  <!-- 房間等待／邀請畫面 -->
+  <!-- 好友房間等待／邀請畫面 -->
   <div id="room-lobby-overlay">
     <div class="lobby-card">
-      <div class="logo-badge">多人自習室 · 僅限好友與房號加入</div>
+      <div class="logo-badge">好友自習室 · 多人共讀</div>
       <h2 style="font-size:20px; margin-bottom:4px;">自習室代碼</h2>
       <div class="big-room-code" id="lobby-room-code">------</div>
       <p style="font-size:13px; color:#64748b; margin-bottom:12px; line-height:1.45;">
@@ -1398,15 +1495,15 @@
   <!-- 自己違規重計時橫幅 -->
   <div id="warning-banner">⚠️ 偵測到離開鏡頭、遮擋或離開網頁！時間已重新計時！</div>
 
-  <!-- 好友狀態提示橫幅（只看得到提示，不影響自己計時） -->
-  <div id="partner-notice-banner">📢 好友動態提示</div>
+  <!-- 戰友／好友狀態提示橫幅（只看得到提示，不影響自己計時） -->
+  <div id="partner-notice-banner">📢 戰友動態提示</div>
 
-  <!-- 2. 多人好友共讀主畫面 -->
+  <!-- 2. 專注主畫面 -->
   <div id="focus-screen">
     <div class="partner-panel">
       <div class="panel-header">
-        <span class="partner-tag" id="focus-room-code-tag">房間代碼：------</span>
-        <span class="partner-tag" id="focus-member-count">共讀人數：1 人</span>
+        <span class="partner-tag" id="focus-room-code-tag">線上隨機配對</span>
+        <span class="partner-tag" id="focus-member-count">共讀人數：2 人</span>
       </div>
 
       <div class="members-grid" id="focus-members-grid"></div>
@@ -1414,9 +1511,9 @@
       <div class="bubble-area" id="bubble-area"></div>
 
       <div class="cheer-bar">
-        <button class="cheer-btn" onclick="sendCheer('🔥 加油！')">🔥 加油</button>
-        <button class="cheer-btn" onclick="sendCheer('⏳ 撐住！')">⏳ 撐住</button>
-        <button class="cheer-btn" onclick="sendCheer('💪 快結束了')">💪 快結束了</button>
+        <button type="button" class="cheer-btn" onclick="sendCheer('🔥 加油！')">🔥 加油</button>
+        <button type="button" class="cheer-btn" onclick="sendCheer('⏳ 撐住！')">⏳ 撐住</button>
+        <button type="button" class="cheer-btn" onclick="sendCheer('💪 快結束了')">💪 快結束了</button>
       </div>
     </div>
 
@@ -1468,9 +1565,9 @@
       </div>
 
       <div class="bottom-controls">
-        <button class="btn-outline" id="btn-mute" onclick="toggleMute()">🔊 音效：開</button>
-        <button class="btn-outline btn-offline" onclick="goOfflineWithPendingTask()">🚪 中途有事離線</button>
-        <button class="btn-outline" onclick="handleResetPenalty('模擬離開鏡頭或遮擋')">🧪 測試：違規重計</button>
+        <button type="button" class="btn-outline" id="btn-mute" onclick="toggleMute()">🔊 音效：開</button>
+        <button type="button" class="btn-outline btn-offline" onclick="goOfflineWithPendingTask()">🚪 中途有事離線</button>
+        <button type="button" class="btn-outline" onclick="handleResetPenalty('模擬離開鏡頭或遮擋')">🧪 測試：違規重計</button>
       </div>
     </div>
   </div>
@@ -1481,7 +1578,7 @@
       <div class="modal-icon" id="modal-icon">🙌</div>
       <div class="modal-title" id="modal-title">系統判定完成！</div>
       <div class="modal-desc" id="modal-desc">太棒了！你全程無違規走完倒數，系統已認定完成。</div>
-      <button class="start-btn" onclick="location.reload()">回到首頁</button>
+      <button type="button" class="start-btn" onclick="location.reload()">回到首頁</button>
     </div>
   </div>
 
@@ -1529,6 +1626,7 @@
     }
 
     const myFriendId = loadOrCreateMyId();
+    const mySessionUid = "s_" + Math.floor(1000 + Math.random() * 9000) + "_" + Date.now().toString(36);
     let friendsList = [];
     try {
       const fRaw = JSON.parse(localStorage.getItem(FRIENDS_KEY) || "[]");
@@ -1769,7 +1867,7 @@
         wardrobe.base = btn.dataset.base;
         saveWalletAndWardrobe();
         refreshAllAvatars();
-        syncMyProfileToRoom();
+        syncMyProfileToActiveSession();
       });
     });
 
@@ -1783,7 +1881,7 @@
     window.closeShopModal = function () {
       document.getElementById('shop-modal').style.display = 'none';
       refreshAllAvatars();
-      syncMyProfileToRoom();
+      syncMyProfileToActiveSession();
     };
 
     document.querySelectorAll('.cat-tab').forEach(tab => {
@@ -1840,7 +1938,7 @@
       updateCoinsUI();
       refreshAllAvatars();
       renderShopItems();
-      syncMyProfileToRoom();
+      syncMyProfileToActiveSession();
     };
 
     window.toggleEquipItem = function (cat, itemId) {
@@ -1853,12 +1951,35 @@
       saveWalletAndWardrobe();
       refreshAllAvatars();
       renderShopItems();
-      syncMyProfileToRoom();
+      syncMyProfileToActiveSession();
     };
 
-    // ================= Firebase 好友系統、多人房間與既有計時 =================
+    // ================= 模式切換（線上隨機配對 / 好友多人共讀） =================
+    let currentMode = "random"; // "random" | "friends"
+
+    window.switchMode = function (mode) {
+      currentMode = mode;
+      const isRandom = mode === "random";
+      document.getElementById('tab-mode-random').classList.toggle('active', isRandom);
+      document.getElementById('tab-mode-friends').classList.toggle('active', !isRandom);
+      document.getElementById('random-mode-panel').style.display = isRandom ? 'block' : 'none';
+      document.getElementById('friends-mode-panel').style.display = isRandom ? 'none' : 'block';
+      document.getElementById('btn-start').textContent = isRandom
+        ? (lockedTaskName ? `隨機配對並繼續「${lockedTaskName}」` : "配對線上戰友並開始")
+        : (lockedTaskName ? `進入好友房並繼續「${lockedTaskName}」` : "進入好友房間並開始");
+    };
+
+    // ================= Firebase 連線與狀態 =================
     let db = null;
     let firebaseReady = false;
+
+    // 隨機配對狀態
+    let randomRoomPath = null;
+    let randomRoomUnsub = null;
+    let isSoloFallback = false;
+    let soloMockMembers = null;
+
+    // 好友多人房狀態
     let currentRoomCode = null;
     let roomUnsubFn = null;
     let roomMembersData = {};
@@ -1988,13 +2109,14 @@
     };
 
     window.acceptRoomInvite = async function (fromId, roomCode) {
+      switchMode("friends");
       if (!friendsList.includes(fromId)) {
         friendsList.push(fromId);
         saveFriendsList();
         renderFriendsList();
       }
       await dismissRoomInvite(fromId);
-      await attachToRoom(roomCode, true);
+      await attachToFriendRoom(roomCode, true);
     };
 
     window.inviteFriendToRoom = async function (friendId) {
@@ -2046,7 +2168,7 @@
         }
       });
 
-      await attachToRoom(code, false);
+      await attachToFriendRoom(code, false);
       if (!silent) {
         openRoomLobby(code);
       }
@@ -2069,13 +2191,17 @@
         return;
       }
       input.value = "";
-      await attachToRoom(code, true);
+      await attachToFriendRoom(code, true);
     };
 
-    async function attachToRoom(code, openLobbyAfterJoin = true) {
+    async function attachToFriendRoom(code, openLobbyAfterJoin = true) {
       currentRoomCode = code;
+      randomRoomPath = null;
+      isSoloFallback = false;
+      soloMockMembers = null;
+
       document.getElementById('active-room-code-badge').textContent = `房號 ${code}`;
-      document.getElementById('focus-room-code-tag').textContent = `房間代碼：${code}`;
+      document.getElementById('focus-room-code-tag').textContent = `好友房號：${code}`;
 
       const taskVal = lockedTaskName || document.getElementById('task-input').value.trim() || "專注讀書";
       const myMemberRef = ref(db, `study_rooms/${code}/members/${myFriendId}`);
@@ -2123,6 +2249,170 @@
       }
     }
 
+    // ================= 線上隨機配對邏輯 =================
+    async function startRandomMatchFlow(myTask) {
+      currentRoomCode = null;
+      isSoloFallback = false;
+      soloMockMembers = null;
+
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('matching-overlay').style.display = 'flex';
+      document.getElementById('matching-title').textContent = `正在尋找 ${selectedMinutes} 分鐘同頻的線上戰友...`;
+      document.getElementById('matching-sub').textContent =
+        "請稍候，系統正在比對同時在線且選擇相同專注時長的戰友；若暫時沒人排隊，也可點下方先用單人模擬戰友開始。";
+
+      await initCamera();
+
+      if (!firebaseReady) {
+        document.getElementById('matching-title').textContent = "目前為單機模式";
+        document.getElementById('matching-sub').textContent =
+          "資料庫未連線，可點下方按鈕先用單人模擬戰友開始專注。";
+        return;
+      }
+
+      const queueRef = ref(db, "match_queue");
+      const snap = await get(queueRef);
+      const now = Date.now();
+      let candidate = null;
+
+      if (snap.exists()) {
+        for (const [uid, info] of Object.entries(snap.val())) {
+          if (uid === mySessionUid) continue;
+          if (info && info.mins === selectedMinutes && now - (info.createdAt || 0) < 120000) {
+            candidate = { uid, ...info };
+            break;
+          }
+        }
+      }
+
+      if (candidate) {
+        const roomId = `rand_${candidate.uid}_${mySessionUid}`;
+        await remove(ref(db, `match_queue/${candidate.uid}`));
+        const roomObjPath = `random_rooms/${roomId}`;
+
+        await set(ref(db, roomObjPath), {
+          createdAt: serverTimestamp(),
+          members: {
+            [candidate.uid]: {
+              friendId: candidate.friendId || "線上戰友",
+              task: candidate.task || "專注讀書",
+              avatar: candidate.avatar || { base: "night", equipped: {} },
+              status: "focusing",
+              eventText: "",
+              eventTs: 0
+            },
+            [mySessionUid]: {
+              friendId: myFriendId,
+              task: myTask,
+              avatar: wardrobe,
+              status: "focusing",
+              eventText: "",
+              eventTs: 0
+            }
+          }
+        });
+
+        enterRandomMatchedRoom(roomObjPath);
+      } else {
+        const myQRef = ref(db, `match_queue/${mySessionUid}`);
+        await set(myQRef, {
+          friendId: myFriendId,
+          task: myTask,
+          avatar: wardrobe,
+          mins: selectedMinutes,
+          createdAt: Date.now()
+        });
+        onDisconnect(myQRef).remove();
+
+        const randRoomsRef = ref(db, "random_rooms");
+        const unsub = onValue(randRoomsRef, (rSnap) => {
+          if (!rSnap.exists() || randomRoomPath) return;
+          for (const [rId, rData] of Object.entries(rSnap.val())) {
+            if (rData && rData.members && rData.members[mySessionUid]) {
+              unsub();
+              remove(myQRef);
+              enterRandomMatchedRoom(`random_rooms/${rId}`);
+              break;
+            }
+          }
+        });
+      }
+    }
+
+    function enterRandomMatchedRoom(roomObjPath) {
+      randomRoomPath = roomObjPath;
+      document.getElementById('matching-overlay').style.display = 'none';
+      document.getElementById('focus-screen').style.display = 'grid';
+      document.getElementById('focus-room-code-tag').textContent = "🎲 線上隨機配對";
+
+      const myRef = ref(db, `${roomObjPath}/members/${mySessionUid}`);
+      onDisconnect(myRef).update({
+        status: "offline",
+        eventText: `🚪 ${myFriendId} 已離線（你的計時不受影響）`,
+        eventTs: Date.now()
+      });
+
+      if (randomRoomUnsub) {
+        randomRoomUnsub();
+        randomRoomUnsub = null;
+      }
+
+      randomRoomUnsub = onValue(ref(db, `${roomObjPath}/members`), (snap) => {
+        roomMembersData = snap.exists() ? snap.val() : {};
+        renderFocusMembersGrid();
+
+        for (const [mKey, mData] of Object.entries(roomMembersData)) {
+          if (mKey === mySessionUid || !mData) continue;
+          if (mData.eventTs && mData.eventTs > lastRoomEventTs && mData.eventText) {
+            lastRoomEventTs = mData.eventTs;
+            showBubble(mData.eventText);
+            showPartnerNoticeBanner(mData.eventText);
+            triggerBeamPartnerPulse();
+            playAlertSound("partner");
+          }
+        }
+      });
+
+      startTimer();
+      startVisionLoop();
+    }
+
+    window.cancelRandomMatching = async function () {
+      if (firebaseReady) {
+        await remove(ref(db, `match_queue/${mySessionUid}`)).catch(() => {});
+      }
+      if (streamRef) {
+        streamRef.getTracks().forEach(t => t.stop());
+        streamRef = null;
+      }
+      document.getElementById('matching-overlay').style.display = 'none';
+      document.getElementById('setup-screen').style.display = 'block';
+    };
+
+    window.startSoloFallback = function () {
+      if (firebaseReady) {
+        remove(ref(db, `match_queue/${mySessionUid}`)).catch(() => {});
+      }
+      isSoloFallback = true;
+      randomRoomPath = null;
+      currentRoomCode = null;
+      soloMockMembers = {
+        mock_1: {
+          friendId: "模擬戰友 #0001",
+          task: "複習國文古文注釋",
+          avatar: { base: "mint", equipped: { hair: "hair_cap", top: "top_hoodie", acc: "acc_glasses" } },
+          status: "focusing"
+        }
+      };
+      roomMembersData = soloMockMembers;
+      document.getElementById('matching-overlay').style.display = 'none';
+      document.getElementById('focus-screen').style.display = 'grid';
+      document.getElementById('focus-room-code-tag').textContent = "🎲 單人模擬戰友";
+      renderFocusMembersGrid();
+      startTimer();
+      startVisionLoop();
+    };
+
     function openRoomLobby(code) {
       document.getElementById('lobby-room-code').textContent = code;
       renderLobbyMembers();
@@ -2155,9 +2445,14 @@
 
     function renderFocusMembersGrid() {
       const grid = document.getElementById('focus-members-grid');
-      const entries = Object.values(roomMembersData || {}).filter(m => m && m.friendId !== myFriendId);
+      const myKey = currentRoomCode ? myFriendId : mySessionUid;
+      const entries = Object.entries(roomMembersData || {})
+        .filter(([k]) => k !== myKey)
+        .map(([, v]) => v)
+        .filter(Boolean);
+
       const totalCount = Object.keys(roomMembersData || {}).length || 1;
-      document.getElementById('focus-member-count').textContent = `房間人數：${totalCount} 人`;
+      document.getElementById('focus-member-count').textContent = `共讀人數：${totalCount} 人`;
 
       grid.innerHTML = "";
       if (!entries.length) {
@@ -2178,10 +2473,10 @@
 
         const badgeClass = isOffline ? "offline" : (isDone ? "done" : "");
         const badgeText = isOffline ? "已離線" : (isDone ? "已完成" : "專注中");
-        const canvasId = `member-px-${idx}-${m.friendId.replace(/[^a-zA-Z0-9]/g, '')}`;
+        const canvasId = `member-px-${idx}-${String(m.friendId || idx).replace(/[^a-zA-Z0-9]/g, '')}`;
 
         card.innerHTML = `
-          <div class="member-name-row">${m.friendId}</div>
+          <div class="member-name-row">${m.friendId || "戰友"}</div>
           <span class="member-status-badge ${badgeClass}">${badgeText}</span>
           <canvas id="${canvasId}" class="pixel-avatar" width="16" height="20" style="width:52px; height:66px;"></canvas>
           <div class="member-task-text">${m.task || "專注讀書中"}</div>
@@ -2195,8 +2490,8 @@
       });
     }
 
-    function syncMyProfileToRoom(statusOverride = null, eventText = null) {
-      if (!firebaseReady || !currentRoomCode) return;
+    function syncMyProfileToActiveSession(statusOverride = null, eventText = null) {
+      if (!firebaseReady || isSoloFallback) return;
       const taskVal = lockedTaskName || document.getElementById('display-my-task').textContent.trim() || document.getElementById('task-input').value.trim();
       const payload = {
         friendId: myFriendId,
@@ -2208,7 +2503,12 @@
         payload.eventText = eventText;
         payload.eventTs = Date.now();
       }
-      update(ref(db, `study_rooms/${currentRoomCode}/members/${myFriendId}`), payload);
+
+      if (currentRoomCode) {
+        update(ref(db, `study_rooms/${currentRoomCode}/members/${myFriendId}`), payload);
+      } else if (randomRoomPath) {
+        update(ref(db, `${randomRoomPath}/members/${mySessionUid}`), payload);
+      }
     }
 
     function updateStreakUI() {
@@ -2268,7 +2568,7 @@
           document.getElementById('resume-notice').style.display = 'block';
           document.getElementById('setup-heading').textContent = '先完成上次沒做完的事';
           document.getElementById('task-label').textContent = '已鎖定上次未完成任務（完成前無法更改）';
-          document.getElementById('btn-start').textContent = `繼續完成「${lockedTaskName}」`;
+          switchMode(currentMode);
         }
       } catch (e) {
         localStorage.removeItem(STORAGE_KEY);
@@ -2351,28 +2651,32 @@
       refreshAllAvatars();
       updateViolationBadge();
 
-      if (firebaseReady && !currentRoomCode) {
-        await createNewStudyRoom(false);
-      } else if (firebaseReady && currentRoomCode) {
-        openRoomLobby(currentRoomCode);
+      if (currentMode === "random") {
+        await startRandomMatchFlow(taskVal);
       } else {
-        await launchFocusSessionNow();
+        if (firebaseReady && !currentRoomCode) {
+          await createNewStudyRoom(false);
+        } else if (firebaseReady && currentRoomCode) {
+          openRoomLobby(currentRoomCode);
+        } else {
+          await launchFriendFocusSessionNow();
+        }
       }
     });
 
     window.beginFocusFromLobby = async function () {
       document.getElementById('room-lobby-overlay').style.display = 'none';
-      await launchFocusSessionNow();
+      await launchFriendFocusSessionNow();
     };
 
-    async function launchFocusSessionNow() {
+    async function launchFriendFocusSessionNow() {
       document.getElementById('setup-screen').style.display = 'none';
       document.getElementById('room-lobby-overlay').style.display = 'none';
       document.getElementById('focus-screen').style.display = 'grid';
 
       if (currentRoomCode) {
-        document.getElementById('focus-room-code-tag').textContent = `房間代碼：${currentRoomCode}`;
-        syncMyProfileToRoom("focusing", `🟢 ${myFriendId} 開始專注倒數`);
+        document.getElementById('focus-room-code-tag').textContent = `好友房號：${currentRoomCode}`;
+        syncMyProfileToActiveSession("focusing", `🟢 ${myFriendId} 開始專注倒數`);
       } else {
         document.getElementById('focus-room-code-tag').textContent = "單機自習模式";
       }
@@ -2384,6 +2688,7 @@
     }
 
     async function initCamera() {
+      if (streamRef) return;
       try {
         streamRef = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: 320, height: 240 },
@@ -2462,7 +2767,7 @@
       playAlertSound("reset");
       resetTimerOnly();
 
-      syncMyProfileToRoom(
+      syncMyProfileToActiveSession(
         "focusing",
         `⚠️ ${myFriendId} 剛才離開或遮擋鏡頭已重新計時（你的計時不受影響）`
       );
@@ -2492,7 +2797,7 @@
       const currentTask = document.getElementById('display-my-task').textContent.trim();
       savePendingTask(currentTask);
 
-      syncMyProfileToRoom(
+      syncMyProfileToActiveSession(
         "offline",
         `🚪 ${myFriendId} 中途有事離線（你的計時不受影響，請繼續加油！）`
       );
@@ -2598,7 +2903,7 @@
 
     window.sendCheer = function (text) {
       showBubble(`你發送了：${text}`);
-      syncMyProfileToRoom("focusing", `💬 ${myFriendId} 傳來：${text}`);
+      syncMyProfileToActiveSession("focusing", `💬 ${myFriendId} 傳來：${text}`);
     };
 
     function showBubble(msg) {
@@ -2622,7 +2927,7 @@
         setCleanStreak(cleanStreak + 1);
         const earned = 30 + Math.min(cleanStreak * 5, 20);
         addCoins(earned);
-        syncMyProfileToRoom("completed", `🎉 ${myFriendId} 已全程無違規完成任務！`);
+        syncMyProfileToActiveSession("completed", `🎉 ${myFriendId} 已全程無違規完成任務！`);
         playAlertSound("success");
 
         document.getElementById('modal-icon').textContent = "🙌";
